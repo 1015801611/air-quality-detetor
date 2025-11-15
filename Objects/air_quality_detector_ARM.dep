@@ -1,140 +1,0 @@
-Dependencies for Project 'air_quality_detector', Target 'ARM': (DO NOT MODIFY !)
-CompilerVersion: 5060750::V5.06 update 6 (build 750)::.\ARMCC
-F (.\App\main.c)(0x6913F655)(--c99 -c --cpu Cortex-M4.fp.sp -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\App -I .\Arm_kernel -I .\Gd32_Lib -I .\Gd32_Lib\Include -I .\Driver -I .\Rtt_Segger-ID:\keil\GigaDevice\GD32F30x_DFP\2.5.0\Device\Include-ID:\keil\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DGD32F30X_HD-o .\objects\main.o --omf_browse .\objects\main.crf --depend .\objects\main.d)
-I (.\Driver\led_driver.h)(0x6912FE67)
-I (D:\keil\ARM\ARMCC\include\stdint.h)(0x5EC775FC)
-F (.\Driver\led_driver.c)(0x69131ABE)(--c99 -c --cpu Cortex-M4.fp.sp -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\App -I .\Arm_kernel -I .\Gd32_Lib -I .\Gd32_Lib\Include -I .\Driver -I .\Rtt_Segger-ID:\keil\GigaDevice\GD32F30x_DFP\2.5.0\Device\Include-ID:\keil\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DGD32F30X_HD-o .\objects\led_driver.o --omf_browse .\objects\led_driver.crf --depend .\objects\led_driver.d)
-I (D:\keil\ARM\ARMCC\include\stdint.h)(0x5EC775FC)
-I (.\Arm_kernel\gd32f30x.h)(0x6912FE67)
-I (.\Arm_kernel\core_cm4.h)(0x6912FE66)
-I (.\Arm_kernel\core_cmInstr.h)(0x6912FE67)
-I (.\Arm_kernel\core_cmFunc.h)(0x6912FE67)
-I (.\Arm_kernel\core_cm4_simd.h)(0x6912FE67)
-I (.\Arm_kernel\system_gd32f30x.h)(0x6912FE67)
-I (.\Gd32_Lib\gd32f30x_libopt.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_rcu.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_adc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_can.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_crc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_ctc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_dac.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_dbg.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_dma.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_exti.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_fmc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_fwdgt.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_gpio.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_i2c.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_pmu.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_bkp.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_rtc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_sdio.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_spi.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_timer.h)(0x6912FE68)
-I (.\Gd32_Lib\Include\gd32f30x_usart.h)(0x6912FE68)
-I (.\Gd32_Lib\Include\gd32f30x_wwdgt.h)(0x6912FE68)
-I (.\Gd32_Lib\Include\gd32f30x_misc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_enet.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_exmc.h)(0x6912FE67)
-I (Driver\led_driver.h)(0x6912FE67)
-F (.\Arm_kernel\startup_gd32f30x_hd.s)(0x6912FE67)(--cpu Cortex-M4.fp.sp -g --apcs=interwork --pd "__MICROLIB SETA 1"-ID:\keil\GigaDevice\GD32F30x_DFP\2.5.0\Device\Include-ID:\keil\ARM\CMSIS\Include--pd "__UVISION_VERSION SETA 531" --pd "GD32F30X_HD SETA 1"--list .\listings\startup_gd32f30x_hd.lst --xref -o .\objects\startup_gd32f30x_hd.o --depend .\objects\startup_gd32f30x_hd.d)
-F (.\Arm_kernel\system_gd32f30x.c)(0x691318A2)(--c99 -c --cpu Cortex-M4.fp.sp -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\App -I .\Arm_kernel -I .\Gd32_Lib -I .\Gd32_Lib\Include -I .\Driver -I .\Rtt_Segger-ID:\keil\GigaDevice\GD32F30x_DFP\2.5.0\Device\Include-ID:\keil\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DGD32F30X_HD-o .\objects\system_gd32f30x.o --omf_browse .\objects\system_gd32f30x.crf --depend .\objects\system_gd32f30x.d)
-I (Arm_kernel\gd32f30x.h)(0x6912FE67)
-I (Arm_kernel\core_cm4.h)(0x6912FE66)
-I (D:\keil\ARM\ARMCC\include\stdint.h)(0x5EC775FC)
-I (.\Arm_kernel\core_cmInstr.h)(0x6912FE67)
-I (.\Arm_kernel\core_cmFunc.h)(0x6912FE67)
-I (.\Arm_kernel\core_cm4_simd.h)(0x6912FE67)
-I (Arm_kernel\system_gd32f30x.h)(0x6912FE67)
-I (.\Gd32_Lib\gd32f30x_libopt.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_rcu.h)(0x6912FE67)
-I (.\Arm_kernel\gd32f30x.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_adc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_can.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_crc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_ctc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_dac.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_dbg.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_dma.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_exti.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_fmc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_fwdgt.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_gpio.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_i2c.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_pmu.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_bkp.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_rtc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_sdio.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_spi.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_timer.h)(0x6912FE68)
-I (.\Gd32_Lib\Include\gd32f30x_usart.h)(0x6912FE68)
-I (.\Gd32_Lib\Include\gd32f30x_wwdgt.h)(0x6912FE68)
-I (.\Gd32_Lib\Include\gd32f30x_misc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_enet.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_exmc.h)(0x6912FE67)
-F (.\Gd32_Lib\Source\gd32f30x_gpio.c)(0x6912FE68)(--c99 -c --cpu Cortex-M4.fp.sp -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\App -I .\Arm_kernel -I .\Gd32_Lib -I .\Gd32_Lib\Include -I .\Driver -I .\Rtt_Segger-ID:\keil\GigaDevice\GD32F30x_DFP\2.5.0\Device\Include-ID:\keil\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DGD32F30X_HD-o .\objects\gd32f30x_gpio.o --omf_browse .\objects\gd32f30x_gpio.crf --depend .\objects\gd32f30x_gpio.d)
-I (.\Gd32_Lib\Include\gd32f30x_gpio.h)(0x6912FE67)
-I (.\Arm_kernel\gd32f30x.h)(0x6912FE67)
-I (.\Arm_kernel\core_cm4.h)(0x6912FE66)
-I (D:\keil\ARM\ARMCC\include\stdint.h)(0x5EC775FC)
-I (.\Arm_kernel\core_cmInstr.h)(0x6912FE67)
-I (.\Arm_kernel\core_cmFunc.h)(0x6912FE67)
-I (.\Arm_kernel\core_cm4_simd.h)(0x6912FE67)
-I (.\Arm_kernel\system_gd32f30x.h)(0x6912FE67)
-I (.\Gd32_Lib\gd32f30x_libopt.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_rcu.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_adc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_can.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_crc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_ctc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_dac.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_dbg.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_dma.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_exti.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_fmc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_fwdgt.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_i2c.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_pmu.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_bkp.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_rtc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_sdio.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_spi.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_timer.h)(0x6912FE68)
-I (.\Gd32_Lib\Include\gd32f30x_usart.h)(0x6912FE68)
-I (.\Gd32_Lib\Include\gd32f30x_wwdgt.h)(0x6912FE68)
-I (.\Gd32_Lib\Include\gd32f30x_misc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_enet.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_exmc.h)(0x6912FE67)
-F (.\Gd32_Lib\Source\gd32f30x_rcu.c)(0x6912FE68)(--c99 -c --cpu Cortex-M4.fp.sp -D__MICROLIB -g -O0 --apcs=interwork --split_sections -I .\App -I .\Arm_kernel -I .\Gd32_Lib -I .\Gd32_Lib\Include -I .\Driver -I .\Rtt_Segger-ID:\keil\GigaDevice\GD32F30x_DFP\2.5.0\Device\Include-ID:\keil\ARM\CMSIS\Include-D__UVISION_VERSION="531" -DGD32F30X_HD-o .\objects\gd32f30x_rcu.o --omf_browse .\objects\gd32f30x_rcu.crf --depend .\objects\gd32f30x_rcu.d)
-I (.\Gd32_Lib\Include\gd32f30x_rcu.h)(0x6912FE67)
-I (.\Arm_kernel\gd32f30x.h)(0x6912FE67)
-I (.\Arm_kernel\core_cm4.h)(0x6912FE66)
-I (D:\keil\ARM\ARMCC\include\stdint.h)(0x5EC775FC)
-I (.\Arm_kernel\core_cmInstr.h)(0x6912FE67)
-I (.\Arm_kernel\core_cmFunc.h)(0x6912FE67)
-I (.\Arm_kernel\core_cm4_simd.h)(0x6912FE67)
-I (.\Arm_kernel\system_gd32f30x.h)(0x6912FE67)
-I (.\Gd32_Lib\gd32f30x_libopt.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_adc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_can.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_crc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_ctc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_dac.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_dbg.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_dma.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_exti.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_fmc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_fwdgt.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_gpio.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_i2c.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_pmu.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_bkp.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_rtc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_sdio.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_spi.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_timer.h)(0x6912FE68)
-I (.\Gd32_Lib\Include\gd32f30x_usart.h)(0x6912FE68)
-I (.\Gd32_Lib\Include\gd32f30x_wwdgt.h)(0x6912FE68)
-I (.\Gd32_Lib\Include\gd32f30x_misc.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_enet.h)(0x6912FE67)
-I (.\Gd32_Lib\Include\gd32f30x_exmc.h)(0x6912FE67)

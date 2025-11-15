@@ -1,15 +1,23 @@
-# dot files
-/.vscode/launch.json
-/.settings
-/.eide/log
-/.eide.usr.ctx.json
+# 编译和构建产物
+/build/
+/Objects/
+/Listings/
 
-# project out
-/build
-/bin
-/obj
-/out
+# IDE 和工具配置文件
+/.vscode/
+/.eide/
+/.pack/
 
-# eide template
-*.ept
-*.eide-template
+# Keil uVision 临时文件
+*.uvguix*
+*.uvoptx
+*.uvprojx.bak
+*.code-workspace
+
+# 日志文件
+*.log
+JLnkLog.txt
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
