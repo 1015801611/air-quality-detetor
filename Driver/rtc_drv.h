@@ -1,50 +1,59 @@
 /**
  *******************************************************************************
  * @file    rtc_drv.h
- * @brief   RTC (实时时钟) 驱动头文件
- * @author  (你的名字)
- * @date    2025-11-18
+ * @brief   RTC (Real-Time Clock) Driver Header
+ * @author  (Your Name)
+ * @date    2025-11-22
  *
  * @brief
- * 声明了 RTC 的公共接口和时间结构体。
- * 底层适配了 GD32F30x 的内部低速时钟 (IRC40K) 和标准 time.h 库转换。
+ *          Declares the public interface for the RTC driver and the time structure.
+ *          This driver is adapted for the GD32F30x internal low-speed clock (IRC40K)
+ *          and uses the standard time.h library for conversions.
  *******************************************************************************
  */
 
-#ifdef  _RTC_DRV_H_
+#ifndef  _RTC_DRV_H_
 #define _RTC_DRV_H_
 
 #include <stdint.h>
 
 /**
- * @brief 自定义日历时间结构体
- * @note  为了与硬件解耦，不直接使用标准库的 struct tm
+ * @brief Custom calendar time structure.
+ * @note  Decoupled from the standard library's `struct tm` to avoid hardware dependency.
  */
 typedef struct {
-    uint16_t year;      /*!< 年份 (例如 2025) */
-    uint8_t  month;     /*!< 月份 (1 - 12) */
-    uint8_t  day;       /*!< 日期 (1 - 31) */
-    uint8_t  hour;      /*!< 小时 (0 - 23) */
-    uint8_t  minute;    /*!< 分钟 (0 - 59) */
-    uint8_t  second;    /*!< 秒钟 (0 - 59) */
+    uint16_t year;      /*!< Year (e.g., 2025) */
+    uint8_t  month;     /*!< Month (1 - 12) */
+    uint8_t  day;       /*!< Day (1 - 31) */
+    uint8_t  hour;      /*!< Hour (0 - 23) */
+    uint8_t  minute;    /*!< Minute (0 - 59) */
+    uint8_t  second;    /*!< Second (0 - 59) */
 } RtcTime_t;
 
-/**
- *******************************************************************************
- * @brief RTC 硬件初始化
- * @brief 配置时钟源为内部 IRC40K，如果是第一次上电则复位时间。
- * @param None
- * @return None
- *******************************************************************************
- */
-void RtcDrvInit(void);
 
 /**
- *******************************************************************************
- * @brief 获取当前时间
- * @brief 从 RTC 计数器读取秒数，并转换为日历格式。
- * @param time: [输出] 指向用于接收时间的结构体指针
+ * @brief  Initializes the RTC hardware.
+ * @note   Configures the clock source to the internal IRC40K. If it's the first
+ *         power-on, it may set a default time.
+ * @param  None
  * @return None
- *******************************************************************************
  */
-void GetRtcTime(RtcTime_t *time);
+void RTC_Init(void);
+
+/**
+ * @brief  Sets the current time of the RTC.
+ * @note   Converts the calendar time to a timestamp and writes it to the RTC counter.
+ * @param  time: [Input] Pointer to the time structure to be set.
+ * @return None
+ */
+void RTC_SetTime(RtcTime_t *time);
+
+/**
+ * @brief  Gets the current time from the RTC.
+ * @note   Reads the seconds from the RTC counter and converts it to calendar format.
+ * @param  time: [Output] Pointer to a structure that will receive the current time.
+ * @return None
+ */
+void RTC_GetTime(RtcTime_t *time);
+
+#endif /* _RTC_DRV_H_ */

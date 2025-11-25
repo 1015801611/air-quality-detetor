@@ -29,12 +29,6 @@
 #define PURPLE                0xC81F //紫色
 #define MIDBLUE               0x8430   
 
-typedef struct
-{
-    uint16_t x;
-    uint16_t y;
-} LcdPoint_t;
-
 /** Represents an area of the screen.*/
 typedef struct
 {
@@ -52,4 +46,7 @@ void LcdDrawChinese(uint16_t x, uint16_t y, uint16_t textColor, uint16_t bkColor
 void TurnOnScreen(void);
 void TurnOffScreen(void);
 bool IsLcdBkOn(void);
+void LcdDrvTest(void);
+
+
 #endif

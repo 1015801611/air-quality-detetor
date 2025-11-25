@@ -2,13 +2,14 @@
 #include <stdio.h>
 #include "gd32f30x.h"
 #include "delay.h"
+#include "systick.h"
 #include "lcd_drv.h"
 #include "RTT_Debug.h"
 
 static void GpioInit(void)
 {
 	/* 使能RCU相关时钟 */
-	rcu_periph_clock_enable(RCU_AF);  
+	rcu_periph_clock_enable(RCU_AF);     // REMAP功能需要打开AF时钟
 	rcu_periph_clock_enable(RCU_GPIOA);  // 使能GPIOA的时钟
 	rcu_periph_clock_enable(RCU_GPIOB);  // 使能GPIOB的时钟
 	rcu_periph_clock_enable(RCU_GPIOC);  // 使能GPIOC的时钟
@@ -21,7 +22,7 @@ static void GpioInit(void)
 	*/
 	
 	/* 数据总线 */
-	gpio_pin_remap_config(GPIO_SWJ_SWDPENABLE_REMAP, ENABLE);
+	gpio_pin_remap_config(GPIO_SWJ_SWDPENABLE_REMAP, ENABLE); // JTAG重映射，PB3和PB4作为普通IO口使用
 	gpio_init(GPIOB, GPIO_MODE_OUT_PP, GPIO_OSPEED_MAX, GPIO_PIN_ALL); // D0~D15
 	gpio_port_write(GPIOB, 0);
 
@@ -51,14 +52,13 @@ static void GpioInit(void)
 #define  LCD_WR_SET()     		gpio_bit_set(GPIOC, GPIO_PIN_0) 
 #define  LCD_WR_RESET()   		gpio_bit_reset(GPIOC, GPIO_PIN_0)
 
-#define  LCD_BK_SET_ON()      	gpio_bit_set(GPIOA, GPIO_PIN_8)
-#define  LCD_BK_SET_OFF() 	  	gpio_bit_reset(GPIOA, GPIO_PIN_8)
-#define  LCD_BK_IS_ON()      	(SET == gpio_input_bit_get(GPIOA, GPIO_PIN_8))
+#define  LCD_BK_ON()      		gpio_bit_set(GPIOA, GPIO_PIN_8)
+#define  LCD_BK_OFF() 	  		gpio_bit_reset(GPIOA, GPIO_PIN_8)
 
 #define  LCD_DATA_WRITE(data)   gpio_port_write(GPIOB, data) 
 #define  LCD_DATA_READ()    	gpio_input_port_get(GPIOB)
 
-static __forceinline void LcdSendCmd(uint16_t cmdVal)
+static __forceinline void LcdSendCmd(uint16_t cmdVal)  // 内联函数，和宏定义类似，没有函数调用的开销，当这个函数被频繁调用的时候，可以使用内联
 {
 	LCD_CS_RESET();
 	LCD_RS_RESET();
@@ -111,7 +111,7 @@ static void Lcd9327Init(void)
 	LcdSendData(0x20); 
     
 	LcdSendCmd(0x11); // Exit Sleep 
-	DelayNms(5);
+Delay_Ms(5);
 
 	LcdSendCmd(0xD1); // VCOM Control
 	LcdSendData(0x00); 
@@ -169,15 +169,15 @@ static void Lcd9327Init(void)
 	LcdSendData(0x80); 
 	LcdSendData(0x00); 
 	LcdSendCmd(0x29); // display on 
-	DelayNms(100);
+Delay_Ms(100);
 }
 
 static void LcdInit(void)
 {
 	LCD_RST_RESET();
-	DelayNms(100);
+Delay_Ms(100);
 	LCD_RST_SET();
-	DelayNms(100);
+Delay_Ms(100);
 	uint16_t id;
 	
 	id = Lcd9327ReadReg(0xEF);	
@@ -191,6 +191,13 @@ static void LcdInit(void)
 	Lcd9327Init();
 }
 
+/**
+***********************************************************
+* @brief 设置显示区域坐标范围
+* @param area，起始结束的X Y坐标
+* @return 
+***********************************************************
+*/
 static void LcdSetCursor(LcdArea_t *area)
 {
 	LcdSendCmd(0x2A);
@@ -206,6 +213,14 @@ static void LcdSetCursor(LcdArea_t *area)
 	LcdSendCmd(0x2C);
 }
 
+/**
+***********************************************************
+* @brief 在某个区域坐标范围显示单一颜色
+* @param area，起始结束的X Y坐标
+* @param color，单一RGB565颜色
+* @return 
+***********************************************************
+*/
 void LcdFillPureColor(LcdArea_t *area, uint16_t color)
 { 
 	
@@ -216,7 +231,7 @@ void LcdFillPureColor(LcdArea_t *area, uint16_t color)
 	}
 
 	LcdSetCursor(area);
-	uint32_t totalPoint = (area->x2 - area->x1 + 1) * (area->y2 - area->y1 + 1);
+	uint32_t totalPoint = (area->x2 - area->x1 + 1) * (area->y2 - area->y1 + 1);   // 计算一共有多少个像素点
 	LCD_CS_RESET();
 	LCD_RD_SET();
 	LCD_RS_SET();
@@ -233,7 +248,7 @@ void LcdDrvInit(void)
 {
 	GpioInit();
 	LcdInit();	
-//  LCD_BK_ON();
+	LCD_BK_ON();
 	LcdArea_t area = {0, 0, LCD_PIXEL_WIDTH - 1, LCD_PIXEL_HEIGHT - 1};
 	LcdFillPureColor(&area, BLACK);
 }
@@ -244,7 +259,6 @@ void LcdDrawChar(uint16_t x, uint16_t y, uint8_t ascii, uint16_t textColor, uint
 	LcdArea_t area;
 	uint8_t data;
 	uint16_t i, j, k;
-	
 	if (!font->isJustNum)
 	{
 		bitmap = (uint8_t *)font->bitmap + (ascii - ' ') * font->charHasBytes;
@@ -260,9 +274,152 @@ void LcdDrawChar(uint16_t x, uint16_t y, uint8_t ascii, uint16_t textColor, uint
 	area.y2 = y + (font->height - 1);
 	LcdSetCursor(&area);
 	
-	for (i = 0; i < font->height; i++)
+	for (i = 0; i < font->height; i++)   // 一共有多少行
 	{
-		for (j = 0; j < font->width / 8; j++)
+		for (j = 0; j < font->width / 8; j++)  // 每一行多少个整数字节
+		{
+			data = *(bitmap++);
+			for (k = 0; k < 8; k++)  // 按照字节显示前景和背景
+			{
+				if (data & 0x80)
+				{
+					LcdSendData(textColor);
+				}
+				else
+				{
+					LcdSendData(bkColor);
+				}
+				data <<= 1;
+			}			
+		}
+		if (font->width % 8 == 0)   // 这一行最后一个字节是不是只有一部分
+		{
+			continue;
+		}
+		data = *(bitmap++);
+		for (k = 0; k < font->width % 8; k++)  //去显示最后剩余的二进制位
+		{
+			if (data & 0x80)
+			{
+				LcdSendData(textColor);
+			}
+			else
+			{
+				LcdSendData(bkColor);
+			}
+			data <<= 1;
+		}
+	}		
+}
+
+#if 0
+
+extern const uint8_t g_ascii8x16Bitmap[];
+
+void LcdDrawChar8x16(uint16_t x, uint16_t y, uint8_t ascii, uint16_t textColor, uint16_t bkColor)
+{
+	uint8_t *bitmap;
+	LcdArea_t area;
+	uint8_t data;
+	uint16_t i, j;
+	
+	bitmap = (uint8_t *)g_ascii8x16Bitmap;
+	bitmap += (ascii - ' ') * 16;        // 找到这个字符在数组中的起始位置
+	
+	area.x1 = x;
+	area.y1 = y;
+	area.x2 = x + 7;
+	area.y2 = y + 15;
+	LcdSetCursor(&area);
+	
+	for (i = 0; i < 16; i++)             // 对应16行
+	{
+		data = *(bitmap++);              // 从数组中取出1字节数据
+		for (j = 0; j < 8; j++)          // 对应1个字节8列
+		{
+			if (data & 0x80)
+			{
+				LcdSendData(textColor);
+			}
+			else
+			{
+				LcdSendData(bkColor);
+			}
+			data <<= 1;
+		}
+	}
+}
+
+extern const uint8_t g_ascii10x20Bitmap[];
+void LcdDrawChar10x20(uint16_t x, uint16_t y, uint8_t ascii, uint16_t textColor, uint16_t bkColor)
+{
+	uint8_t *bitmap;
+	LcdArea_t area;
+	uint8_t data;
+	uint16_t i, j;
+	
+	bitmap = (uint8_t *)g_ascii10x20Bitmap;
+	bitmap += (ascii - ' ') * 40; // 一行2个字节，20行40个字节
+	
+	area.x1 = x;
+	area.y1 = y;
+	area.x2 = x + 9;
+	area.y2 = y + 19;
+	LcdSetCursor(&area);
+	
+	for (i = 0; i < 20; i++)
+	{
+		data = *(bitmap++);
+		for (j = 0; j < 8; j++)
+		{
+			if (data & 0x80)
+			{
+				LcdSendData(textColor);
+			}
+			else
+			{
+				LcdSendData(bkColor);
+			}
+			data <<= 1;
+		}
+		
+		data = *(bitmap++);
+		for (j = 0; j < 2; j++)
+		{
+			if (data & 0x80)
+			{
+				LcdSendData(textColor);
+			}
+			else
+			{
+				LcdSendData(bkColor);
+			}
+			data <<= 1;
+		}
+	}
+}
+
+extern const uint8_t g_ascii30x60Bitmap[];
+
+void LcdDrawChar30x60(uint16_t x, uint16_t y, uint8_t ascii, uint16_t textColor, uint16_t bkColor)
+{
+	uint8_t *bitmap;
+	LcdArea_t area;
+	uint8_t data;
+	uint16_t i, j, k;
+	
+	bitmap = (uint8_t *)g_ascii30x60Bitmap;
+	bitmap += (ascii - '0') * 240;// 一行4个字节，60行240个字节
+	
+	area.x1 = x;
+	area.y1 = y;
+	area.x2 = x + 29;
+	area.y2 = y + 59;
+	LcdSetCursor(&area);
+	
+	for (i = 0; i < 60; i++)
+	{
+		for (j = 0; j < 30 / 8; j++)
 		{
 			data = *(bitmap++);
 			for (k = 0; k < 8; k++)
@@ -276,14 +433,11 @@ void LcdDrawChar(uint16_t x, uint16_t y, uint8_t ascii, uint16_t textColor, uint
 					LcdSendData(bkColor);
 				}
 				data <<= 1;
-			}			
+			}
 		}
-		if (font->width % 8 == 0)
-		{
-			continue;
-		}
+		
 		data = *(bitmap++);
-		for (k = 0; k < font->width % 8; k++)
+		for (j = 0; j < 30 % 8; j++)
 		{
 			if (data & 0x80)
 			{
@@ -295,9 +449,9 @@ void LcdDrawChar(uint16_t x, uint16_t y, uint8_t ascii, uint16_t textColor, uint
 			}
 			data <<= 1;
 		}
-	}	
+	}
 }
-
+#endif
 void LcdDrawString(uint16_t x, uint16_t y, char *str, uint16_t textColor, uint16_t bkColor, AsciiFontDesc_t *font)
 {
 	uint8_t i = 0;
@@ -419,15 +573,24 @@ void LcdDrawPicture(uint16_t x, uint16_t y, uint16_t pictureColor, uint16_t bkCo
 
 void TurnOnScreen(void)
 {
-	LCD_BK_SET_ON();
+	LCD_BK_ON();
 }
 
 void TurnOffScreen(void)
 {
-	LCD_BK_SET_OFF();
+	LCD_BK_OFF();
 }
 
-bool IsLcdBkOn(void)
+extern AsciiFontDesc_t g_fontAscii30x60;
+extern AsciiFontDesc_t g_fontAscii8x16;
+extern AsciiFontDesc_t g_fontAscii10x20;
+extern ChineseFontDesc_t g_fontChineseHistory16x16;
+extern PictureDesc_t g_wifiConnectedPicDesc;
+void LcdDrvTest(void)
 {
-	return LCD_BK_IS_ON() ;
+	LcdDrawChar(0, 0, 'A', BLUE, WHITE, &g_fontAscii8x16);
+	LcdDrawChar(120, 120, 'A', RED, BLACK, &g_fontAscii10x20);
+	LcdDrawChar(160, 200, '9', BROWN, WHITE, &g_fontAscii30x60);
+	LcdDrawChinese(0, 40, WHITE, BLACK, &g_fontChineseHistory16x16);
+	LcdDrawPicture(0, 200, WHITE, BLACK, &g_wifiConnectedPicDesc);
 }

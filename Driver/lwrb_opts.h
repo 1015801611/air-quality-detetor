@@ -1,0 +1,1 @@
+#define LWRB_USE_ATOMICS    0

@@ -1,124 +1,61 @@
-/*
- * delay.c
- *
- * 描述: DWT 和 SysTick 统一延时库的实现。
+/**
+ * @file    delay.c
+ * @brief   基于 DWT (Data Watchpoint and Trace) 的高精度阻塞延时函数
+ * @author  Gemini/User
+ * @date    2025-11-21
+ * @version 1.0
  */
- 
 #include "delay.h"
+#include "gd32f30x.h" // 根据您的 MCU 型号
 
-/*
- * 全局变量定义
- */
-
-/* SysTick 毫秒计数器 (volatile 确保不被优化) */
-static volatile uint64_t g_sysRunTime = 0; 
-
-/* DWT 使用的 AHB 时钟频率 (g_sysClock) */
- static uint32_t g_sysClock = 0;            
-
+static uint32_t s_cpuFreqHz = 0; /**< CPU AHB 总线时钟频率 (Hz) */
 
 /**
-***********************************************************
-* @brief DWT和SysTick统一初始化配置
-***********************************************************
-*/
-void DelayInit(void)
+ * @brief   初始化高精度延时组件
+ * @note    该函数必须在系统时钟配置完成后调用，以获取正确的 CPU 频率。
+ *          它会使能 Cortex-M 内核的 DWT 单元，用作高精度时钟源。
+ * @param   None
+ * @return  None
+ */
+void Delay_Init(void)
 {
-    /* * 【关键】获取 AHB (内核) 时钟频率
-     * SysTick 和 DWT->CYCCNT 都是由 HCLK (CK_AHB) 驱动的
-     */
-    g_sysClock = rcu_clock_freq_get(CK_AHB);
+    // 获取内核时钟频率
+    s_cpuFreqHz = rcu_clock_freq_get(CK_SYS); 
 
-    /* 1. 初始化 DWT (用于 DelayNus) */
-    
-    /* 开启 TRC */
+    // 使能 DWT 的 TRCENA 位
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
-
-    /* 开启计数功能 */
+    // 使能 DWT 计数器
     DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
-
-    /* 计数清零 */
+    // 复位计数器
     DWT->CYCCNT = 0;
-
-    /* 2. 初始化 SysTick (用于 DelayNms 和 GetSysRunTime) */
-    
-    /* 配置 SysTick 1ms 中断一次 */
-    SysTick_Config(g_sysClock / 1000); 
-    
-    /* (可选) 设置SysTick为最低中断优先级 */
-    // nvic_irq_priority_set(SysTick_IRQn, 0x0F, 0x0F);
 }
 
-
 /**
- * @brief 获取 AHB (内核) 时钟频率
- * @return g_sysClock 的值
+ * @brief   微秒级阻塞延时
+ * @note    这是一个阻塞函数，会精准等待指定的微秒数。
+ *          由于是忙等待，长时间调用会增加功耗。
+ * @param   us 要延时的微秒数
+ * @return  None
  */
-uint32_t GetSysClock(void)
+void Delay_Us(uint32_t us)
 {
-    return g_sysClock;
-}
-/**
-***********************************************************
-* @brief SysTick 中断服务函数 (1ms 一次)
-* @brief 注意: 此函数定义在这里, 请勿在 gd32f30x_it.c 中重复定义
-***********************************************************
-*/
-void SysTick_Handler(void)
-{
-    g_sysRunTime++;
+    uint32_t startTick = DWT->CYCCNT;
+    uint32_t waitTicks = us * (s_cpuFreqHz / 1000000);
+
+    while ((DWT->CYCCNT - startTick) < waitTicks);
 }
 
 /**
-***********************************************************
-* @brief 获取系统运行时间 (毫秒, 64位原子读取)
-***********************************************************
-*/
-uint64_t GetSysRunTime(void)
+ * @brief   毫秒级阻塞延时
+ * @note    这是一个阻塞函数，通过循环调用微秒延时实现。
+ *          同样是忙等待，会占用 CPU 资源。
+ * @param   ms 要延时的毫秒数
+ * @return  None
+ */
+void Delay_Ms(uint32_t ms)
 {
-    uint64_t runTime;
-    
-    /* 关闭全局中断, 防止读取64位变量时被中断打断 (数据撕裂) */
-    __disable_irq();
-    runTime = g_sysRunTime;
-    __enable_irq();
-    
-    return runTime;
-}
-
-/**
-***********************************************************
-* @brief 毫秒级延时 (基于SysTick)
-***********************************************************
-*/
-void DelayNms(uint32_t nMs)
-{
-    uint64_t tickStart;
-    
-    tickStart = GetSysRunTime(); // 获取当前毫秒时间
-    
-    /* 循环等待, 直到 (当前时间 - 开始时间) >= 延时时间 */
-    while ((GetSysRunTime() - tickStart) < nMs)
-    {
-        /* (可以在此喂狗, WDG_Feed()) */
+    // 循环调用微秒延时
+    for (uint32_t i = 0; i < ms; i++) {
+        Delay_Us(1000);
     }
-}
-
-/**
-***********************************************************
-* @brief 微秒级延时 (基于DWT)
-***********************************************************
-*/
-void DelayNus(uint32_t nUs)
-{
-    uint32_t tickStart = DWT->CYCCNT;
-    uint32_t ticksToWait;
-
-    /* * 转换为nUs对应的时钟跳动次数
-     * (g_sysClock / 1000000) 是 1us 对应的 DWT 节拍数
-     */
-    ticksToWait = nUs * (g_sysClock / 1000000);
-
-    /* 延时等待 (DWT->CYCCNT 会自动处理32位回绕) */
-    while ((DWT->CYCCNT - tickStart) < ticksToWait);
 }

@@ -1,0 +1,31 @@
+# --- 编译生成的垃圾文件 (必须忽略) ---
+build/
+Objects/
+Listings/
+*.hex
+*.bin
+*.axf
+*.map
+*.o
+*.d
+*.crf
+
+# --- 芯片包与中间件缓存 (通常不需要 AI看) ---
+.pack/
+.cmsis/
+# 如果 Rtt_Segger 只是标准库代码不怎么改，也可以忽略，想改就保留
+# Rtt_Segger/ 
+
+# --- IDE 生成的配置与缓存 ---
+.vscode/
+.eide/
+*.uvprojx
+*.uvoptx
+*.uvguix.*
+*.scvd
+
+# --- 其他 ---
+.git/
+.DS_Store
+# 如果你的文档里有大的 PDF，建议忽略，只留 Markdown
+development_documentation/*.pdf
