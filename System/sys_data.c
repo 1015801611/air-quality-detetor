@@ -36,6 +36,11 @@ typedef struct {
         uint16_t pm25_val;
         SysSensorState_t state;
     } pm25;
+    // [新增] 完整 PM2.5 数据缓存
+    struct {
+        Pm25SensorData_t data;
+        SysSensorState_t state;
+    } full_pm25;
 
     // SHT20 Sensor Data
     struct {
@@ -65,7 +70,8 @@ typedef struct {
     SysKeyID_t    lastKeyID;
     SysUIPage_t   currentPage;
     bool          isScreenOn;
-
+    //新增测试
+    SysWifiState_t wifi_state;
 } AppData_t;
 
 /*==================================================================================================
@@ -81,6 +87,7 @@ static AppData_t s_appData = {0};
  * @brief Function pointer for the emergency handler callback.
  */
 static EmergencyCallback_t s_emergencyCb = NULL;
+// ... 内部静态变量区域 ...
 
 
 /*==================================================================================================
@@ -132,7 +139,29 @@ void SysData_Get_PM25(uint16_t *val, SysSensorState_t *state)
     if (state) *state = s_appData.pm25.state;
 }
 
+void SysData_Set_PmFullData(const Pm25SensorData_t *data, SysSensorState_t state)
+{
+    if (data == NULL) return;
+    ENTER_CRITICAL();
+    // 仅数据变动时更新，减少 UI 刷新
+    if (memcmp(&s_appData.full_pm25.data, data, sizeof(Pm25SensorData_t)) != 0 || 
+        s_appData.full_pm25.state != state)
+    {
+        s_appData.full_pm25.data = *data;
+        s_appData.full_pm25.state = state;
+        s_appData.ui_need_update = true;
+    }
+    EXIT_CRITICAL();
+}
 
+// [新增] 实现 Getter
+void SysData_Get_PmFullData(Pm25SensorData_t *data, SysSensorState_t *state)
+{
+    ENTER_CRITICAL();
+    if (data) *data = s_appData.full_pm25.data;
+    if (state) *state = s_appData.full_pm25.state;
+    EXIT_CRITICAL();
+}
 // --- SHT20 Temperature & Humidity Data ---
 
 void SysData_Set_SHT20(float temp, float humi, SysSensorState_t state)
@@ -275,4 +304,31 @@ void SysData_Set_CurrentPage(SysUIPage_t page)
         s_appData.ui_need_update = true;
     }
     EXIT_CRITICAL();
+}
+//wifi-ui测试
+void SysData_Set_WifiState(SysWifiState_t state)
+{
+    ENTER_CRITICAL();
+    if (s_appData.wifi_state != state)
+    {
+        s_appData.wifi_state = state;
+        s_appData.ui_need_update = true; // 状态改变时触发 UI 刷新
+    }
+    EXIT_CRITICAL();
+}
+
+
+SysWifiState_t SysData_Get_WifiState(void)
+{
+    SysWifiState_t state;
+    ENTER_CRITICAL();
+    state = s_appData.wifi_state;
+    EXIT_CRITICAL();
+    return state;
+}
+uint8_t SysData_Get_PmHistory(Pm25HistoryData_t *pBuf, uint8_t maxLen)
+{
+    // 直接调用驱动层接口，无需加锁（因为是只读拷贝）
+    // 如果 Pm25_GetHistory 内部没加锁，建议在此处加 ENTER_CRITICAL()
+    return Pm25_GetHistory(pBuf, maxLen);
 }

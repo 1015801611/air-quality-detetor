@@ -54,26 +54,27 @@ void Task_Sensor_Update(void *arg)
     }
     
     // 2. PM2.5 [修复逻辑]
+   // 2. PM2.5
     Pm25SensorData_t pmData;
     pm25_status_t pmStatus = Pm25_GetData(&pmData);
     
     if (pmStatus == PM25_OK)
     {
+        // 更新简略版 (兼容旧代码)
         SysData_Set_PM25(pmData.pm2p5Conc, SENSOR_STATE_OK);
+        
+        // [新增] 更新完整版 (给详情页用)
+        SysData_Set_PmFullData(&pmData, SENSOR_STATE_OK);
     }
     else if (pmStatus == PM25_WARMING_UP)
     {
-        // 如果你用了新的驱动，这个状态可能不再返回，但保留兼容性
-        SysData_Set_PM25(0, SENSOR_STATE_BUSY); 
-    }
-    else if (pmStatus == PM25_SLEEPING)
-    {
-        // 休眠也算 Busy 或者特殊状态，这里简单处理为 Busy
         SysData_Set_PM25(0, SENSOR_STATE_BUSY);
+        // FullData 可以保持不变或设为 0，视需求定
     }
-    else // ERROR_TIMEOUT
+    else 
     {
         SysData_Set_PM25(0, SENSOR_STATE_ERROR);
+        SysData_Set_PmFullData(&pmData, SENSOR_STATE_ERROR);
     }
 
     // 3. Battery

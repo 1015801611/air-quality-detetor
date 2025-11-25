@@ -43,7 +43,17 @@ typedef enum {
     PAGE_PAIRING,
 } SysUIPage_t;
 
+// [新增] Wifi 连接状态
+typedef enum {
+    SYS_WIFI_DISCONNECTED = 0,
+    SYS_WIFI_CONNECTING,
+    SYS_WIFI_CONNECTED,
+    SYS_WIFI_ERR,
+} SysWifiState_t;
 
+// ... API 声明 ...
+void SysData_Set_WifiState(SysWifiState_t state);
+SysWifiState_t SysData_Get_WifiState(void);
 /** @brief Defines the function pointer type for an emergency callback. */
 typedef void (*EmergencyCallback_t)(void);
 
@@ -59,7 +69,11 @@ bool SysData_Get_EmergencyFlag(void);
 // --- PM2.5 Data ---
 void SysData_Set_PM25(uint16_t val, SysSensorState_t state);
 void SysData_Get_PM25(uint16_t *val, SysSensorState_t *state);
-
+// --- PM2.5 Full Data ---
+void SysData_Set_PmFullData(const Pm25SensorData_t *data, SysSensorState_t state);
+void SysData_Get_PmFullData(Pm25SensorData_t *data, SysSensorState_t *state);
+/** @brief 获取历史记录 (UI层接口) */
+uint8_t SysData_Get_PmHistory(Pm25HistoryData_t *pBuf, uint8_t maxLen);
 // --- SHT20 Temperature & Humidity Data ---
 void SysData_Set_SHT20(float temp, float humi, SysSensorState_t state);
 void SysData_Get_SHT20_Data(float *t, float *h, SysSensorState_t *state);

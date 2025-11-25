@@ -1,44 +1,42 @@
-/**
- * @file    task_ui.c
- * @brief   [App层] UI 任务控制器 (Dark Mode)
- */
-
 #include "task_ui.h"
 #include "sys_data.h"
 #include "lcd_drv.h"
-#include "hmi_mainpage.h"  
-#include "hmi_common.h"    
+#include "hmi_mainpage.h"
+#include "hmi_pm25_current.h"
+#include "hmi_pm25_history.h" // [新增]
 
 typedef enum {
     PAGE_MAIN_DASHBOARD = 0,
+    PAGE_PM25_DETAIL,
+    PAGE_PM25_HISTORY,        // [新增]
     PAGE_MAX
 } UIPage_t;
 
 static UIPage_t s_currentPage = PAGE_MAIN_DASHBOARD;
-static bool s_isFullRefresh = true; 
-
-static void _UI_ClearScreen(uint16_t color)
-{
-    LcdArea_t area;
-    area.x1 = 0; area.y1 = 0;
-    area.x2 = LCD_PIXEL_WIDTH - 1; area.y2 = LCD_PIXEL_HEIGHT - 1;
-    LcdFillPureColor(&area, color);
-}
+static bool s_isFullRefresh = true;
+static bool s_isScreenOn = true; 
 
 static void _UI_RenderCurrentPage(void)
 {
+    if (!s_isScreenOn) return;
+
     if (s_isFullRefresh)
     {
-        // [修改] 背景改为黑色，符合需求
-        _UI_ClearScreen(BLACK);
+        LcdArea_t fullScreen = {0, 0, LCD_PIXEL_WIDTH - 1, LCD_PIXEL_HEIGHT - 1};
+        LcdFillPureColor(&fullScreen, BLACK); // 全屏清除
         
         switch (s_currentPage)
         {
             case PAGE_MAIN_DASHBOARD:
                 DisplayMainpage_Init(); 
                 break;
+            case PAGE_PM25_DETAIL:
+                DisplayPm25CurrentPage_Init();
+                break;
+            case PAGE_PM25_HISTORY: // [新增]
+                DisplayPm25HistoryPage_Init();
+                break;
             default:
-                DisplayMainpage_Init();
                 break;
         }
         s_isFullRefresh = false;
@@ -48,6 +46,12 @@ static void _UI_RenderCurrentPage(void)
     {
         case PAGE_MAIN_DASHBOARD:
             DisplayMainpage_Update(); 
+            break;
+        case PAGE_PM25_DETAIL:
+            DisplayPm25CurrentPage_Update();
+            break;
+        case PAGE_PM25_HISTORY: // [新增]
+            DisplayPm25HistoryPage_Update();
             break;
         default:
             break;
@@ -61,10 +65,46 @@ static void _UI_HandleKeyEvents(void)
 
     if (SysData_Get_KeyEvent(&keyId, &keyEvt))
     {
+        // 1. 熄屏唤醒
+        if (!s_isScreenOn)
+        {
+            if (keyEvt == KEY_EVT_CLICK)
+            {
+                TurnOnScreen();
+                s_isScreenOn = true;
+                s_isFullRefresh = true;
+                SysData_Set_UINeedUpdate(true);
+            }
+            return;
+        }
+
+        // 2. 亮屏操作
         if (keyEvt == KEY_EVT_CLICK)
         {
-            s_isFullRefresh = true; 
+            // [单击] 切换页面
+            s_currentPage++;
+            if (s_currentPage >= PAGE_MAX) s_currentPage = PAGE_MAIN_DASHBOARD;
+            
+            s_isFullRefresh = true;
             SysData_Set_UINeedUpdate(true);
+        }
+        else if (keyEvt == KEY_EVT_DOUBLE) // [新增] 双击测试逻辑
+        {
+            // 获取当前 WiFi 状态并取反
+            SysWifiState_t state = SysData_Get_WifiState();
+            
+            if (state == SYS_WIFI_CONNECTED) {
+                SysData_Set_WifiState(SYS_WIFI_DISCONNECTED);
+            } else {
+                SysData_Set_WifiState(SYS_WIFI_CONNECTED);
+            }
+            // 注意：SysData_Set_WifiState 内部会自动触发 SysData_Set_UINeedUpdate(true)
+        }
+        else if (keyEvt == KEY_EVT_LONG_PRESS)
+        {
+            // [长按] 熄屏
+            TurnOffScreen();
+            s_isScreenOn = false;
         }
     }
 }
@@ -74,7 +114,7 @@ void Task_UI_Update(void *arg)
     (void)arg; 
     _UI_HandleKeyEvents();
     
-    if (SysData_Get_UINeedUpdate())
+    if (SysData_Get_UINeedUpdate() || s_isFullRefresh)
     {
         _UI_RenderCurrentPage();
     }
