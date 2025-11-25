@@ -1,12 +1,18 @@
 #include "delay.h"     // 延时模块
 #include "soft_i2c.h"  // I2C 模块
 #include "sht20.h"     // SHT20 模块
+#include "PM2.5_drv.h"
 #include "SEGGER_RTT.h" // <-- 1. 包含 RTT 头文件
 /**
  * @brief 主函数
  */
 int main()
 {
+    // 6. 定义用于存储最终数据的变量
+    float temperature_data;
+    float humidity_data;
+    uint8_t sht20_status; // 用于接收状态机的返回值
+    uint64_t  pm25_task_time =0 ;
     /* 1. 初始化延时系统 (DWT 和 SysTick) */
     DelayInit();
     
@@ -22,12 +28,12 @@ int main()
     /* 5. 执行软复位并等待SHT20就绪 */
     SEGGER_RTT_printf(0, "SHT20 Soft Reset...\r\n");
     SHT20_SoftReset();
+
+    Pm25DrvInit();
     
-    // 6. 定义用于存储最终数据的变量
-    float temperature_data;
-    float humidity_data;
-    uint8_t sht20_status; // 用于接收状态机的返回值
-    
+    // (關鍵) 為您的 pm2.5 任務設置第一個目標時間
+    // 設置為 "1 秒鐘之後"
+    pm25_task_time = GetSysRunTime() + 1000;
     while(1)
     {
         // 7. 【核心】在主循环中不断运行 SHT20 状态机
@@ -54,7 +60,17 @@ int main()
                 (int)humidity_data, 
                 (int)((humidity_data - (int)humidity_data) * 100));
         }
+        Pm25DrvProc();
+    
+          if ( GetSysRunTime() >= pm25_task_time )
+        {
+            // 設置下一個 1000ms 的目標
+           pm25_task_time += 1000;                   
+           // 運行任務
+           Pm25DrvTest();
+        }      
+   
 
       
-} 
+    } 
 }
