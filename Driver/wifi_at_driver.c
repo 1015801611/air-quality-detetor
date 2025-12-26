@@ -244,7 +244,7 @@ static AtCmdInfo_t g_connectServerCmd[] = {
 typedef enum { AT_MQTTUSERCFG = 0, AT_MQTTCONN, AT_SNTPCFG, AT_SUB_SET, } AtConnectServerCmd_t; 
 
 /* --- (L2-私有) AT 命令表: 通信 --- */
-#if 0
+
 static AtCmdInfo_t g_commServerCmd[] = { 
     {
 		.cmd = NULL,
@@ -275,7 +275,7 @@ static AtCmdInfo_t g_commServerCmd[] = {
 typedef enum { AT_SUB_SET_CHECK = 0, AT_SUB_SET_REPLY,  AT_MQTTPUB_SENSOR,  AT_SNTPTIME } AtCommServerCmd_t; 
 #define MQTT_PUB_SENSOR_PERIOD   3000UL 
 #define SNTP_REQ_PERIOD          3000UL 
-#endif 
+ 
 /* --- (L2-私有) SNTP 时间解析 (你的函数) --- */
 /*static void UpdateTimeBySntp(char *recvStrBuf) {  }*/
 
@@ -490,7 +490,7 @@ WifiCommState_t WifiAt_ConnectServer(void)
  * @brief (L2) 你的 CommIotServer, 现在是 L2 的 API
  *******************************************************************************
  */
-/*
+
 WifiCommState_t WifiAt_CommServer(void)
 {
     static WifiCommState_t s_commState = WIFI_COMM_OK;
@@ -603,4 +603,3 @@ WifiCommState_t WifiAt_CommServer(void)
 	}
 	return WIFI_COMM_WAIT;
 }
-*/

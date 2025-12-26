@@ -18,14 +18,14 @@ static LedGpio_t g_gpioList[] =
 #define LED_NUM_MAX  (sizeof(g_gpioList) / sizeof(g_gpioList[0])) // sizeof(LedGpio_t)
 /**
 ***********************************************************
-* @brief LED”≤º˛≥ı ºªØ
+* @brief LEDÁ°¨‰ª∂ÂàùÂßãÂåñ
 * @param
 * @return 
 ***********************************************************
 */
 void LedDrvInit(void)
 {
-	/*************GPIO≥ı ºªØ************/
+	/*************GPIOÂàùÂßãÂåñ************/
 	for (uint8_t i = 0; i < LED_NUM_MAX; i++)
 	{
 		rcu_periph_clock_enable(g_gpioList[i].rcu);
@@ -35,8 +35,8 @@ void LedDrvInit(void)
 
 /**
 ***********************************************************
-* @brief µ„¡¡LED
-* @param ledNo£¨LED±Í∫≈£¨0~2
+* @brief ÁÇπ‰∫ÆLED
+* @param ledNoÔºåLEDÊ†áÂè∑Ôºå0~2
 * @return 
 ***********************************************************
 */
@@ -47,8 +47,8 @@ void TurnOnLed(uint8_t ledNo)
 
 /**
 ***********************************************************
-* @brief œ®√LED
-* @param ledNo£¨LED±Í∫≈£¨0~2
+* @brief ÁÜÑÁÅ≠LED
+* @param ledNoÔºåLEDÊ†áÂè∑Ôºå0~2
 * @return 
 ***********************************************************
 */
@@ -59,8 +59,8 @@ void TurnOffLed(uint8_t ledNo)
 
 /**
 ***********************************************************
-* @brief LED◊¥Ã¨»°∑¥
-* @param ledNo£¨LED±Í∫≈£¨0~2
+* @brief LEDÁä∂ÊÄÅÂèñÂèç
+* @param ledNoÔºåLEDÊ†áÂè∑Ôºå0~2
 * @return 
 ***********************************************************
 */
